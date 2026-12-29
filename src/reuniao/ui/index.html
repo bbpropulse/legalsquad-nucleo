@@ -1,0 +1,246 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>LegalSquad · Reunião</title>
+<style>
+  /* ds-allow-hardcode:start: página única e local do motor, sem design system; as cores são os tokens de :root */
+  :root {
+    --fundo: #f6f5f2; --cartao: #ffffff; --tinta: #1b1d21; --suave: #5d636d; --linha: #e2dfd8;
+    --acento: #0f5e5a; --acento-claro: #e3efed; --alerta: #9b2c2c; --alerta-claro: #f7e6e4;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root { --fundo: #141619; --cartao: #1c1f23; --tinta: #e8e6e1; --suave: #9aa0a8; --linha: #2c3036;
+      --acento: #5fb3ac; --acento-claro: #1d2f2e; --alerta: #e08a80; --alerta-claro: #3a2321; }
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; font: 15px/1.5 -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", sans-serif; background: var(--fundo); color: var(--tinta); }
+  header { display: flex; align-items: center; gap: 16px; padding: 14px 24px; border-bottom: 1px solid var(--linha); background: var(--cartao); }
+  header h1 { font-size: 16px; font-weight: 600; margin: 0; letter-spacing: .2px; }
+  header .codigo { font: 13px ui-monospace, "SF Mono", Menlo, monospace; color: var(--suave); }
+  header .tempo { margin-left: auto; font: 600 20px ui-monospace, "SF Mono", Menlo, monospace; font-variant-numeric: tabular-nums; }
+  main { display: grid; grid-template-columns: minmax(0, 1fr) 300px; gap: 20px; padding: 20px 24px; max-width: 1280px; margin: 0 auto; }
+  @media (max-width: 860px) { main { grid-template-columns: 1fr; } }
+  section, aside > div { background: var(--cartao); border: 1px solid var(--linha); border-radius: 10px; }
+  section { min-height: 60vh; display: flex; flex-direction: column; }
+  .titulo { font-size: 12px; font-weight: 600; text-transform: uppercase; letter-spacing: .6px; color: var(--suave); padding: 14px 18px 8px; }
+  #transcricao { padding: 4px 18px 18px; overflow-y: auto; flex: 1; }
+  .trecho { display: grid; grid-template-columns: 52px 1fr; gap: 10px; padding: 6px 0; border-bottom: 1px dashed var(--linha); }
+  .trecho time { font: 12px ui-monospace, "SF Mono", Menlo, monospace; color: var(--suave); padding-top: 2px; }
+  .vazio { color: var(--suave); padding: 24px 0; }
+  aside { display: flex; flex-direction: column; gap: 16px; }
+  aside > div { padding: 16px 18px; }
+  label.consent { display: flex; gap: 10px; align-items: flex-start; font-size: 14px; }
+  label.consent input { margin-top: 4px; width: 18px; height: 18px; accent-color: var(--acento); }
+  button { font: inherit; font-weight: 600; border-radius: 8px; padding: 10px 14px; border: 1px solid var(--linha); background: var(--cartao); color: var(--tinta); cursor: pointer; width: 100%; }
+  button.primario { background: var(--acento); border-color: var(--acento); color: #fff; }
+  button.perigo { color: var(--alerta); }
+  button:disabled { opacity: .45; cursor: not-allowed; }
+  button:focus-visible, input:focus-visible { outline: 2px solid var(--acento); outline-offset: 2px; }
+  .botoes { display: grid; gap: 8px; margin-top: 14px; }
+  .medidor { font-size: 12px; color: var(--suave); margin-top: 12px; }
+  .medidor .nivel { margin-top: 4px; }
+  .nivel { height: 6px; background: var(--linha); border-radius: 3px; overflow: hidden; margin-top: 12px; }
+  .nivel > div { height: 100%; width: 0; background: var(--acento); transition: width .1s linear; }
+  .status { font-size: 13px; color: var(--suave); margin-top: 10px; min-height: 20px; }
+  .status.erro { color: var(--alerta); background: var(--alerta-claro); padding: 8px 10px; border-radius: 6px; }
+  .ponto { display: inline-block; width: 9px; height: 9px; border-radius: 50%; background: var(--suave); margin-right: 6px; vertical-align: 1px; }
+  .gravando .ponto { background: var(--alerta); animation: pulsa 1.2s ease-in-out infinite; }
+  @keyframes pulsa { 50% { opacity: .3; } }
+  @media (prefers-reduced-motion: reduce) { .gravando .ponto { animation: none; } }
+  .proximas { font-size: 13px; color: var(--suave); }
+  .proximas ul { margin: 6px 0 0; padding-left: 18px; }
+  .nota { font-size: 12px; color: var(--suave); }
+  .painel { padding: 4px 18px 18px; overflow-y: auto; flex: 1; }
+  .painel[hidden] { display: none; }
+  .fonte { display: inline-block; font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: .4px; color: var(--suave); margin-right: 6px; }
+  .rotulo { margin: 0; padding: 12px 16px; font-size: 13px; font-weight: 600; color: var(--suave); border-bottom: 1px solid var(--linha); }
+  /* ds-allow-hardcode:end */
+</style>
+</head>
+<body>
+<header>
+  <h1>Reunião</h1>
+  <span class="codigo" id="codigo">sem reunião aberta</span>
+  <span class="tempo" id="tempo" aria-live="off">00:00</span>
+</header>
+<main>
+  <section>
+    <h2 class="rotulo">Transcrição</h2>
+    <div class="painel"><div id="transcricao" aria-live="polite"><p class="vazio">A transcrição aparece aqui, alguns segundos depois da fala.</p></div></div>
+  </section>
+  <aside>
+    <div id="controle">
+      <label class="consent"><input type="checkbox" id="aviso">
+        <span>Os participantes foram avisados de que a reunião será gravada e transcrita com inteligência artificial, e concordaram.</span></label>
+      <label class="consent" style="margin-top:10px"><input type="checkbox" id="computador" checked>
+        <span id="texto-computador">Gravar também o som do computador (quem fala pelo Meet, Zoom ou Teams). O navegador vai pedir para compartilhar a tela: escolha <strong>Tela inteira</strong> e ligue <strong>Compartilhar áudio do sistema</strong> (Meet pelo navegador: pode ser a guia do Meet, com <strong>Compartilhar áudio da guia</strong>). No Mac (no Windows não precisa), na primeira vez, é preciso ligar o Chrome em Ajustes › Privacidade e Segurança › Gravação de Tela e Áudio do Sistema e reabrir o Chrome.</span></label>
+      <div class="botoes">
+        <button class="primario" id="iniciar" disabled>Iniciar gravação</button>
+        <button id="pausar" disabled>Pausar</button>
+        <button class="perigo" id="encerrar" disabled>Encerrar reunião</button>
+      </div>
+      <div class="medidor">Microfone<div class="nivel" aria-hidden="true"><div id="nivel"></div></div></div>
+      <div class="medidor" id="medidor-online">Computador<div class="nivel" aria-hidden="true"><div id="nivel-online"></div></div></div>
+      <div class="status" id="status" role="status"><span class="ponto"></span>Pronto.</div>
+    </div>
+    <div class="proximas"><strong>Depois de encerrar</strong><p>Volte à conversa com o LegalSquad e diga o código da reunião. Ata, pendências, prazos e o que vira peça são feitos lá, com você.</p></div>
+    <div class="nota">Com caixa de som, o microfone também ouve quem fala pelo computador; a repetição sai da transcrição. Com fone, a separação é perfeita. O áudio e a transcrição ficam cifrados na pasta do projeto e nunca saem deste computador.</div>
+  </aside>
+</main>
+<script>
+const FICHA = '__FICHA__';
+const TAXA = 16000, PEDACO_S = 2;
+const ROTULO = { sala: 'Sala', online: 'Online' };
+const $ = (id) => document.getElementById(id);
+let codigo = null, seq = 1, ctx = null, no = null, fluxos = [], buffer = [], amostras = 0, comComputador = false;
+let gravando = false, desde = 0, inicio = 0, acumulado = 0, relogio = null, consulta = null, envio = Promise.resolve();
+
+async function api(metodo, rota, corpo, tipo = 'application/json') {
+  const r = await fetch(rota, { method: metodo, headers: { 'x-reuniao-ficha': FICHA, ...(corpo ? { 'content-type': tipo } : {}) }, body: corpo });
+  const j = await r.json().catch(() => ({}));
+  if (!r.ok && r.status !== 409) throw new Error(j.erro || `erro ${r.status}`);
+  return { status: r.status, ...j };
+}
+function status(msg, erro = false) {
+  const el = $('status'); el.className = 'status' + (erro ? ' erro' : '');
+  el.innerHTML = erro ? '' : '<span class="ponto"></span>'; el.append(document.createTextNode(msg));
+}
+const mmss = (s) => `${String(Math.floor(s / 60)).padStart(2, '0')}:${String(Math.floor(s % 60)).padStart(2, '0')}`;
+function tique() { $('tempo').textContent = mmss(acumulado + (gravando ? (Date.now() - inicio) / 1000 : 0)); }
+
+$('aviso').addEventListener('change', (e) => { $('iniciar').disabled = !e.target.checked || !!codigo; });
+
+// Dois canais intercalados (microfone, computador) em PCM 16 bits.
+function enviarPedaco() {
+  if (!amostras) return;
+  const pcm = new Int16Array(amostras * 2); let i = 0;
+  const q = (v) => { const x = Math.max(-1, Math.min(1, v)); return x < 0 ? x * 0x8000 : x * 0x7fff; };
+  for (const [a, b] of buffer) for (let k = 0; k < a.length; k++) { pcm[i++] = q(a[k]); pcm[i++] = q(b[k]); }
+  buffer = []; amostras = 0;
+  const n = seq++;
+  envio = envio.then(() => api('POST', `/api/reunioes/${codigo}/audio?seq=${n}`, pcm.buffer, 'application/octet-stream'))
+    .then((r) => {
+      if (r.nivel !== undefined) $('nivel').style.width = Math.min(100, r.nivel * 600) + '%';
+      if (r.nivel_online !== undefined) $('nivel-online').style.width = Math.min(100, r.nivel_online * 600) + '%';
+      if (r.status === 409) status('Pedaço fora de ordem: ' + JSON.stringify(r), true);
+    })
+    .catch((e) => status('Falha ao enviar áudio: ' + e.message, true));
+}
+
+// Por que o som do computador não veio, e o que fazer. Para tentar de novo, recarregue a página.
+let faltaComputador = '';
+const WINDOWS = /Windows/i.test(navigator.userAgent);
+const MOTIVO = {
+  permissao: 'O Mac não deu ao Chrome a permissão de gravar a tela e o áudio do sistema. Abra Ajustes do Sistema › Privacidade e Segurança › Gravação de Tela e Áudio do Sistema, ligue o Google Chrome, feche o Chrome por completo (Cmd+Q), abra de novo e recarregue esta página.',
+  'sem-audio': 'A tela foi compartilhada sem áudio. Recarregue a página e, no pedido do Chrome, escolha Tela inteira e ligue Compartilhar áudio do sistema; se a reunião é no Meet pelo navegador, também pode escolher a guia do Meet e ligar Compartilhar áudio da guia.',
+  cancelado: 'O compartilhamento foi cancelado ou o Mac bloqueou. Se o Chrome não mostrou a opção, confira em Ajustes do Sistema › Privacidade e Segurança › Gravação de Tela e Áudio do Sistema se o Google Chrome está ligado (depois de ligar, feche o Chrome com Cmd+Q e abra de novo). Recarregue a página para tentar outra vez.',
+  nativo: 'O Mac não deixou captar o som do sistema. Abra Ajustes do Sistema › Privacidade e Segurança › Gravação de Tela e Áudio do Sistema, ligue o app onde o LegalSquad roda (Claude ou o Terminal), e recarregue esta página.',
+  cancelado_win: 'O compartilhamento foi cancelado. Recarregue a página e, no pedido do Chrome, escolha Tela inteira e ligue Compartilhar áudio do sistema (no Windows não há permissão extra a dar).',
+};
+
+async function ligarAudio() {
+  const mic = await navigator.mediaDevices.getUserMedia({ audio: { channelCount: 1, echoCancellation: true, noiseSuppression: true, autoGainControl: true } });
+  fluxos.push(mic);
+  let tela = null;
+  if ($('computador').checked && sistemaNativo) {
+    comComputador = 'nativo'; // o servidor capta o som do sistema e o põe no canal Online
+  } else if ($('computador').checked) {
+    status('Escolha Tela inteira e ligue Compartilhar áudio do sistema…');
+    try {
+      tela = await navigator.mediaDevices.getDisplayMedia({ video: true, audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: false, suppressLocalAudioPlayback: false }, systemAudio: 'include', windowAudio: 'system', selfBrowserSurface: 'exclude', surfaceSwitching: 'exclude' });
+    } catch (e) { tela = null; faltaComputador = (e && e.name === 'NotAllowedError' && /system|sistema|permission/i.test(e.message || '')) ? 'permissao' : 'cancelado'; }
+    if (tela && !tela.getAudioTracks().length) { tela.getTracks().forEach((t) => t.stop()); tela = null; faltaComputador = 'sem-audio'; }
+    if (tela) fluxos.push(tela);
+  }
+  if (comComputador !== 'nativo') comComputador = !!tela;
+  ctx = new AudioContext({ sampleRate: TAXA });
+  await ctx.audioWorklet.addModule('/captura-worklet.js');
+  const juntar = ctx.createChannelMerger(2);
+  ctx.createMediaStreamSource(mic).connect(juntar, 0, 0);
+  if (tela) {
+    ctx.createMediaStreamSource(new MediaStream(tela.getAudioTracks())).connect(juntar, 0, 1);
+    tela.getAudioTracks()[0].addEventListener('ended', () => status('O compartilhamento do som do computador foi interrompido; só o microfone continua.', true));
+  }
+  no = new AudioWorkletNode(ctx, 'captura', { numberOfInputs: 1, channelCount: 2, channelCountMode: 'explicit', channelInterpretation: 'discrete' });
+  no.port.onmessage = (e) => { if (!gravando) return; buffer.push(e.data); amostras += e.data[0].length; if (amostras >= TAXA * PEDACO_S) enviarPedaco(); };
+  juntar.connect(no);
+  $('medidor-online').style.opacity = comComputador ? '1' : '.4';
+}
+
+$('iniciar').addEventListener('click', async () => {
+  try {
+    $('iniciar').disabled = true; status('Abrindo o microfone…');
+    if (!ctx) await ligarAudio();
+    if (!codigo) {
+      status('Preparando a transcrição (o modelo leva alguns segundos para carregar na primeira vez)…');
+      const s = await api('POST', '/api/reunioes', JSON.stringify({ aviso: true, sistema: comComputador === 'nativo' }));
+      if (comComputador === 'nativo' && s.sistema !== 'ok') { comComputador = false; faltaComputador = 'nativo'; $('medidor-online').style.opacity = '.4'; }
+      codigo = s.codigo; $('codigo').textContent = codigo; $('transcricao').innerHTML = '';
+      consulta = setInterval(atualizar, 2000);
+    }
+    await ctx.resume(); gravando = true; inicio = Date.now(); relogio = setInterval(tique, 500);
+    document.body.classList.add('gravando');
+    status(comComputador ? 'Gravando o microfone e o som do computador.' : ($('computador').checked ? 'Gravando só o microfone. ' + (WINDOWS && faltaComputador !== 'sem-audio' && faltaComputador !== 'nativo' ? MOTIVO.cancelado_win : (MOTIVO[faltaComputador] || MOTIVO.cancelado)) : 'Gravando só o microfone.'), $('computador').checked && !comComputador);
+    $('pausar').disabled = false; $('encerrar').disabled = false; $('aviso').disabled = true; $('computador').disabled = true;
+  } catch (e) {
+    $('iniciar').disabled = false;
+    status(e.name === 'NotAllowedError' ? 'O navegador não liberou o microfone. Permita o acesso ou abra esta página no Chrome.' : 'Não foi possível iniciar: ' + e.message, true);
+  }
+});
+
+$('pausar').addEventListener('click', () => {
+  if (gravando) {
+    gravando = false; acumulado += (Date.now() - inicio) / 1000; clearInterval(relogio); enviarPedaco();
+    document.body.classList.remove('gravando'); $('pausar').textContent = 'Retomar'; status('Pausado. Nada está sendo gravado.');
+  } else {
+    gravando = true; inicio = Date.now(); relogio = setInterval(tique, 500);
+    document.body.classList.add('gravando'); $('pausar').textContent = 'Pausar'; status('Gravando.');
+  }
+});
+
+$('encerrar').addEventListener('click', async () => {
+  if (!confirm('Encerrar a reunião? A gravação para e o restante do áudio é transcrito.')) return;
+  if (gravando) { acumulado += (Date.now() - inicio) / 1000; }
+  gravando = false; clearInterval(relogio); enviarPedaco(); document.body.classList.remove('gravando');
+  $('pausar').disabled = true; $('encerrar').disabled = true; status('Transcrevendo o final…');
+  await envio;
+  try { await api('POST', `/api/reunioes/${codigo}/encerrar`); await atualizar(); clearInterval(consulta); status(`Reunião ${codigo} encerrada e salva. Volte à conversa com o LegalSquad e diga o código ${codigo}.`); }
+  catch (e) { status('Falha ao encerrar: ' + e.message, true); }
+  fluxos.forEach((f) => f.getTracks().forEach((t) => t.stop()));
+});
+
+// Redesenha a transcrição em ordem de tempo; o trecho da sala marcado como eco não aparece.
+let todos = [];
+async function atualizar() {
+  if (!codigo) return;
+  try {
+    const s = await api('GET', `/api/reunioes/${codigo}?desde=0`);
+    if (s.total_trechos === desde && !s.erro) return;
+    todos = s.trechos; desde = s.total_trechos;
+    const visiveis = todos.filter((t) => !t.eco).sort((a, b) => a.inicio_s - b.inicio_s);
+    const duas = new Set(visiveis.map((t) => t.fonte)).size > 1;
+    const caixa = $('transcricao'); caixa.innerHTML = '';
+    for (const t of visiveis) {
+      const linha = document.createElement('div'); linha.className = 'trecho';
+      const hora = document.createElement('time'); hora.textContent = mmss(t.inicio_s);
+      const texto = document.createElement('div');
+      if (duas) { const f = document.createElement('span'); f.className = 'fonte'; f.textContent = ROTULO[t.fonte] || t.fonte; texto.append(f); }
+      texto.append(document.createTextNode(t.texto));
+      linha.append(hora, texto); caixa.append(linha);
+    }
+    caixa.scrollTop = caixa.scrollHeight;
+    if (s.erro) status(s.erro, true);
+  } catch (e) { status('Sem resposta do servidor local: ' + e.message, true); }
+}
+
+let sistemaNativo = false;
+api('GET', '/api/estado').then((e) => {
+  sistemaNativo = e.sistema_nativo === true;
+  if (sistemaNativo) $('texto-computador').innerHTML = 'Gravar também o som do computador (quem fala pelo Meet, Zoom ou Teams). Neste Mac o LegalSquad capta o som direto, sem compartilhar a tela; na primeira vez, o Mac pode pedir permissão para gravar o áudio do sistema.';
+  if (e.transcricao && e.transcricao.length) status('Transcrição indisponível: falta ' + e.transcricao.join(' e ') + '. Peça ao LegalSquad para preparar a gravação de reuniões.', true);
+}).catch(() => status('Servidor local não respondeu.', true));
+</script>
+</body>
+</html>

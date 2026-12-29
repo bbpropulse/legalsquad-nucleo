@@ -1,0 +1,40 @@
+{
+  "servidor": "legalsquad-ref-server/src",
+  "commit": "af3e7011ddcd5c5008e3b2cfe5982d36813f36a4",
+  "copiado_em": "2026-12-20",
+  "arquivos": {
+    "normalizar.js": {
+      "sha256_servidor": "231a8c2a05047cc82378c9cac634ed591a7eb4943da65c36b30a53f82f0f0bdd",
+      "sha256_motor": "231a8c2a05047cc82378c9cac634ed591a7eb4943da65c36b30a53f82f0f0bdd",
+      "transformacoes": 0
+    },
+    "ids.js": {
+      "sha256_servidor": "1202ab9ad509c2eae5d3d7137e340d7ed55e755bc498cc5d2be3f457f6fa4045",
+      "sha256_motor": "d58eb6cf0adb1836a3f62cfc5ba2be26912e56ad576c3fab31a634063e935632",
+      "transformacoes": 1
+    },
+    "citacao.js": {
+      "sha256_servidor": "0c1a4c66d98ece753c63e2d122007dc7850e3379002a59bf2d069d4e709831f9",
+      "sha256_motor": "0c1a4c66d98ece753c63e2d122007dc7850e3379002a59bf2d069d4e709831f9",
+      "transformacoes": 0
+    },
+    "conferir.js": {
+      "sha256_servidor": "861f9b4f11c9a6bff54078498eb4f3645c28871f7f7bc7e568760e6cbe1c488c",
+      "sha256_motor": "861f9b4f11c9a6bff54078498eb4f3645c28871f7f7bc7e568760e6cbe1c488c",
+      "transformacoes": 0
+    },
+    "dispositivos.js": {
+      "sha256_servidor": "f82ebeaf5134bd3dd89f9c61eec2dacee57aad47399e2eabc553eb029a9f69c8",
+      "sha256_motor": "f82ebeaf5134bd3dd89f9c61eec2dacee57aad47399e2eabc553eb029a9f69c8",
+      "transformacoes": 0
+    },
+    "artigo-assinado.js": {
+      "sha256_servidor": "45066c13db0e1a72161da83e95ef4a9b18581d34f50025dde126849cb9922ee4",
+      "sha256_motor": "45066c13db0e1a72161da83e95ef4a9b18581d34f50025dde126849cb9922ee4",
+      "transformacoes": 0
+    },
+    "tests/citacao.test.js": {
+      "sha256_servidor": "93090da7410f1e966164c4f4e0f1a3a11559b2b4a59e3bebf3046a859615263a"
+    }
+  }
+}
